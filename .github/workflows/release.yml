@@ -51,6 +51,7 @@ jobs:
           cd backend\app
           uv run pyinstaller --onefile --name server `
             --add-data "data;data" `
+            --add-data "data;backend/app/data" `
             --hidden-import=pyradox `
             --hidden-import=uvicorn `
             --hidden-import=fastapi `
