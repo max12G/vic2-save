@@ -31,11 +31,9 @@ dev = [
     "pandas",
     "ipython",
     "ipykernel",
+    "seaborn>=0.13.2",
 ]
 ml = [
-    "torch==2.11.0+cu126",
-    "torchaudio==2.11.0+cu126",
-    "torchvision==0.26.0+cu126",
     "matplotlib",
     "sympy",
     "catboost>=1.2.10",
@@ -43,16 +41,6 @@ ml = [
     "shap>=0.51.0",
     "mlflow>=3.12.0",
 ]   
-
-[[tool.uv.index]]
-name = "pytorch-cu126"
-url = "https://download.pytorch.org/whl/cu126"
-explicit = true
-
-[tool.uv.sources]
-torch = { index = "pytorch-cu126" }
-torchaudio = { index = "pytorch-cu126" }
-torchvision = { index = "pytorch-cu126" }
 
 [tool.setuptools.packages.find]
 where = ["."]

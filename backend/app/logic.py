@@ -280,7 +280,7 @@ def industirialGDP(tag, data=None):
             income = building["last_income"]
             cost = building["last_spending"]
             pay = building["pops_paychecks"]
-            GDP += max(0, (income - cost + pay) / 1000)
+            GDP += (income - cost + pay) / 1000
 
     return int(GDP)
 
@@ -692,9 +692,9 @@ def rgo_uneployement(tag, data=None):
             / (
                 getpopsize("farmers", tag, data)
                 + getpopsize("labourers", tag, data)
-                + getpopsize("slaves", tag, data) * 100
+                + getpopsize("slaves", tag, data)
                 + 1
-            ),
+            ) * 100,
             2,
         ),
     )
