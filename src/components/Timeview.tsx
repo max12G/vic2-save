@@ -19,11 +19,11 @@ const TEXTDIM = "var(--text-dim)"
 const FONT_FAMILY = "var(--font-main)"
 const FONT_STYLE = "var(--font-style)"
 
-const API = "http://localhost:8000"
+const API = "http://localhost:8125"
 
 async function apiFetch<T>(url: string): Promise<T> {
   const res = await fetch(API + url)
-  if (!res.ok) throw new Error("Ошибка сервера")
+  if (!res.ok) throw new Error()
   return res.json()
 }
 
@@ -44,6 +44,7 @@ interface Props {
   selectedTag: string
   loading: boolean
   countries: CountryEntry[]
+  language: "ru" | "en"
 }
 
 function fmt(n: any): string {
@@ -60,15 +61,7 @@ function fix(n: any, d = 1): string {
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <div style={{ 
-      color: TEXTDIM, 
-      fontSize: 9, 
-      letterSpacing: 2, 
-      marginBottom: 12, 
-      paddingBottom: 6, 
-      borderBottom: `1px solid ${BORDER2}`, 
-      textTransform: "uppercase" as const 
-    }}>
+    <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 2, marginBottom: 12, paddingBottom: 6, borderBottom: `1px solid ${BORDER2}`, textTransform: "uppercase" }}>
       <span style={{ color: GOLD2, marginRight: 6 }}>◆</span>
       {children}
       <span style={{ color: GOLD2, marginLeft: 6 }}>◆</span>
@@ -100,43 +93,47 @@ function Delta({ label, v1, v2, format = fmt, higherIsBetter = true }: {
   )
 }
 
+const pct1 = (v: any) => fix(v) + "%"
+
 const METRICS = [
-  { key: "gdp",                 label: "ВВП",                 format: fmt,                                     higherIsBetter: true },
-  { key: "population",          label: "Население",           format: fmt,                                     higherIsBetter: true },
-  { key: "gdp_per_cap",         label: "ВВП на душу нас.",    format: (v: any) => fix(v, 3),                  higherIsBetter: true },
-  { key: "literacy",            label: "Грамотность",         format: (v: any) => fix(v) + "%",               higherIsBetter: true },
-  { key: "industrial_level",    label: "Доля промышленности", format: (v: any) => fix(Number(v) * 100) + "%", higherIsBetter: true },
-  { key: "gini",                label: "Индекс Джини",        format: (v: any) => fix(v, 3),                  higherIsBetter: false },
-  { key: "fabric_unemployement",label: "Безработица фабрик",  format: (v: any) => fix(v) + "%",               higherIsBetter: false },
-  { key: "rentability",         label: "Рентабельность",      format: (v: any) => fix(v) + "%",               higherIsBetter: true },
-  { key: "army_innov",          label: "Армейские техн.",     format: (v: any) => v + " / 40",                higherIsBetter: true },
-  { key: "naval_innov",         label: "Морские техн.",       format: (v: any) => v + " / 40",                higherIsBetter: true },
-  { key: "military_budget",     label: "Наземный бюджет",     format: fmt,                                     higherIsBetter: true },
-  { key: "naval_budget",        label: "Морской бюджет",      format: fmt,                                     higherIsBetter: true },
-  { key: "gold_income",         label: "Золотодобыча",        format: fmt,                                     higherIsBetter: true },
-  { key: "country_savings",     label: "Казна",               format: fmt,                                     higherIsBetter: true },
-  { key: "money_mass",          label: "Денежная масса",      format: fmt,                                     higherIsBetter: true },
+  { key: "gdp", ru: "ВВП", en: "GDP", format: fmt, higherIsBetter: true },
+  { key: "population", ru: "Население", en: "Population", format: fmt, higherIsBetter: true },
+  { key: "gdp_per_cap", ru: "ВВП на душу нас.", en: "GDP per capita", format: (v: any) => fix(v, 3), higherIsBetter: true },
+  { key: "literacy", ru: "Грамотность", en: "Literacy", format: pct1, higherIsBetter: true },
+  { key: "industrial_level", ru: "Доля промышленности", en: "Industry share", format: (v: any) => fix(Number(v) * 100) + "%", higherIsBetter: true },
+  { key: "gini", ru: "Индекс Джини", en: "Gini index", format: (v: any) => fix(v, 3), higherIsBetter: false },
+  { key: "fabric_unemployement", ru: "Безработица фабрик", en: "Factory unemployment", format: pct1, higherIsBetter: false },
+  { key: "rentability", ru: "Рентабельность", en: "Profitability", format: pct1, higherIsBetter: true },
+  { key: "army_innov", ru: "Армейские техн.", en: "Army tech", format: (v: any) => v + " / 40", higherIsBetter: true },
+  { key: "naval_innov", ru: "Морские техн.", en: "Naval tech", format: (v: any) => v + " / 40", higherIsBetter: true },
+  { key: "military_budget", ru: "Наземный бюджет", en: "Army budget", format: fmt, higherIsBetter: true },
+  { key: "naval_budget", ru: "Морской бюджет", en: "Naval budget", format: fmt, higherIsBetter: true },
+  { key: "gold_income", ru: "Золотодобыча", en: "Gold mining", format: fmt, higherIsBetter: true },
+  { key: "country_savings", ru: "Казна", en: "Treasury", format: fmt, higherIsBetter: true },
+  { key: "money_mass", ru: "Денежная масса", en: "Money supply", format: fmt, higherIsBetter: true },
 ]
 
 const CHART_METRICS = [
-  { key: "gdp",             label: "ВВП",          color: "#C9A84C" },
-  { key: "population",      label: "Население",     color: "#4A7A9A" },
-  { key: "literacy",        label: "Грамотность",   color: "#7A9A4A" },
-  { key: "military_budget", label: "Воен. бюджет", color: "#A83A2A" },
+  { key: "gdp", ru: "ВВП", en: "GDP", color: "#C9A84C" },
+  { key: "population", ru: "Население", en: "Population", color: "#4A7A9A" },
+  { key: "literacy", ru: "Грамотность", en: "Literacy", color: "#7A9A4A" },
+  { key: "military_budget", ru: "Воен. бюджет", en: "Military budget", color: "#A83A2A" },
 ]
 
-export function TimeView({ timeData, selectedTag, loading, countries }: Props) {
-  const [tagB, setTagB]           = useState("")
+export function TimeView({ timeData, selectedTag, loading, countries, language }: Props) {
+  const [tagB, setTagB] = useState("")
   const [progression, setProgression] = useState<ProgressionResult | null>(null)
   const [progLoading, setProgLoading] = useState(false)
-  const [progError, setProgError] = useState("")
+  const [progError, setProgError] = useState(false)
+  const t = (ru: string, en: string) => language === "ru" ? ru : en
 
   useEffect(() => {
-    setProgression(null);
-    setProgError("");
-  }, [selectedTag, tagB]);
+    setProgression(null)
+    setProgError(false)
+  }, [selectedTag, tagB])
 
   const cardStyle = { background: PANEL, border: `1px solid ${BORDER}`, padding: "16px 18px" }
+  const center = { display: "flex", alignItems: "center", justifyContent: "center", height: "100%", fontStyle: "italic", fontSize: 14 }
 
   const dates = timeData
     ? Object.keys(timeData)
@@ -157,45 +154,37 @@ export function TimeView({ timeData, selectedTag, loading, countries }: Props) {
   async function handleProgression() {
     if (!tagB || !selectedTag) return
     setProgLoading(true)
-    setProgError("")
+    setProgError(false)
     setProgression(null)
     try {
-      const data = await apiFetch<ProgressionResult>(`/time_compare/${selectedTag}/progression/${tagB}`)
-      setProgression(data)
-    } catch (e: any) {
-      setProgError(e.message)
+      setProgression(await apiFetch<ProgressionResult>(`/time_compare/${selectedTag}/progression/${tagB}`))
+    } catch {
+      setProgError(true)
     }
     setProgLoading(false)
   }
 
   if (loading) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "var(--text-muted)", fontStyle: "italic" }}>
-      Загрузка данных...
-    </div>
+    <div style={{ ...center, color: "var(--text-muted)" }}>{t("Загрузка данных...", "Loading data...")}</div>
   )
 
   if (!selectedTag) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: TEXTDIM, fontStyle: "italic", fontSize: 14 }}>
-      Выбери страну из списка слева
-    </div>
+    <div style={{ ...center, color: TEXTDIM }}>{t("Выбери страну из списка слева", "Select a country from the list on the left")}</div>
   )
 
   if (!timeData || !s1 || !s2) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: RED, fontStyle: "italic", fontSize: 14 }}>
-      Нет данных — проверь что оба файла загружены корректно
-    </div>
+    <div style={{ ...center, color: RED }}>{t("Нет данных — проверь что оба файла загружены корректно", "No data: check that both files loaded correctly")}</div>
   )
 
   function progressionLabel(val: string) {
-    if (val === "already bigger") return { text: "Уже больше", color: GREEN }
-    if (val === "never")          return { text: "Никогда", color: RED }
-    return { text: val, color: GOLD }
+    if (val === "already bigger") return { text: t("Уже больше", "Already ahead"), color: GREEN, valueColor: GREEN }
+    if (val === "never") return { text: t("Никогда", "Never"), color: RED, valueColor: RED }
+    return { text: val, color: GOLD, valueColor: "#e8d5a8" }
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
 
-      {/* Заголовок */}
       <div style={{ ...cardStyle, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <img src={`/flags/${selectedTag}.png`} alt={selectedTag}
@@ -203,73 +192,68 @@ export function TimeView({ timeData, selectedTag, loading, countries }: Props) {
             onError={(e) => { (e.target as HTMLImageElement).style.display = "none" }} />
           <div>
             <div style={{ color: "#e8d5a8", fontSize: 20, fontFamily: FONT_FAMILY, fontStyle: FONT_STYLE, letterSpacing: 3 }}>{selectedTag}</div>
-            <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 2 }}>ДИНАМИКА ВО ВРЕМЕНИ</div>
+            <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 2 }}>{t("ДИНАМИКА ВО ВРЕМЕНИ", "CHANGES OVER TIME")}</div>
           </div>
         </div>
-        <div style={{ display: "flex", gap: 32, textAlign: "center" as const }}>
+        <div style={{ display: "flex", gap: 32, textAlign: "center" }}>
           <div>
             <div style={{ color: GOLD, fontSize: 16, fontFamily: FONT_FAMILY }}>{dates[0]}</div>
-            <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1 }}>НАЧАЛО</div>
+            <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1 }}>{t("НАЧАЛО", "START")}</div>
           </div>
           <div style={{ color: TEXTDIM, fontSize: 20 }}>→</div>
           <div>
             <div style={{ color: GOLD, fontSize: 16, fontFamily: FONT_FAMILY }}>{dates[1]}</div>
-            <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1 }}>КОНЕЦ</div>
+            <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1 }}>{t("КОНЕЦ", "END")}</div>
           </div>
         </div>
       </div>
 
-      {/* KPI */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
         {[
-          { label: "ВВП",        v1: Number(s1.gdp),        v2: Number(s2.gdp),       f: fmt,                       color: GOLD,   inv: false },
-          { label: "Население",  v1: Number(s1.population), v2: Number(s2.population),f: fmt,                       color: BLUE,   inv: false },
-          { label: "Грамотность",v1: Number(s1.literacy),   v2: Number(s2.literacy),  f: (v: any) => fix(v) + "%",  color: GREEN,  inv: false },
-          { label: "Джини",      v1: Number(s1.gini),       v2: Number(s2.gini),      f: (v: any) => fix(v, 3),     color: ORANGE, inv: true  },
+          { label: t("ВВП", "GDP"), v1: Number(s1.gdp), v2: Number(s2.gdp), f: fmt, color: GOLD, inv: false },
+          { label: t("Население", "Population"), v1: Number(s1.population), v2: Number(s2.population), f: fmt, color: BLUE, inv: false },
+          { label: t("Грамотность", "Literacy"), v1: Number(s1.literacy), v2: Number(s2.literacy), f: pct1, color: GREEN, inv: false },
+          { label: t("Джини", "Gini"), v1: Number(s1.gini), v2: Number(s2.gini), f: (v: any) => fix(v, 3), color: ORANGE, inv: true },
         ].map(({ label, v1, v2, f, color, inv }) => {
           const diff = v2 - v1
           const pct = v1 !== 0 ? (diff / Math.abs(v1) * 100) : 0
           const isPos = inv ? diff < 0 : diff > 0
           return (
             <div key={label} style={{ background: PANEL, border: `1px solid ${BORDER}`, borderLeft: `2px solid ${color}`, padding: "12px 14px" }}>
-              <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1.5, marginBottom: 5, textTransform: "uppercase" as const }}>{label}</div>
+              <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1.5, marginBottom: 5, textTransform: "uppercase" }}>{label}</div>
               <div style={{ color: "#e8d5a8", fontSize: 18, fontFamily: FONT_FAMILY }}>{f(v2)}</div>
               <div style={{ color: isPos ? GREEN : RED, fontSize: 12, marginTop: 3 }}>
-                {diff > 0 ? "↑" : "↓"} {Math.abs(pct).toFixed(1)}% от {f(v1)}
+                {diff > 0 ? "↑" : "↓"} {Math.abs(pct).toFixed(1)}% {t("от", "from")} {f(v1)}
               </div>
             </div>
           )
         })}
       </div>
 
-      {/* Рост */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        <div style={{ background: PANEL, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${GOLD}`, padding: "14px" }}>
-          <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1.5, marginBottom: 4 }}>СРЕДНЕГОДОВОЙ РОСТ ВВП</div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-            <span style={{ color: GOLD, fontSize: 24, fontFamily: FONT_FAMILY }}>{fix(timeData?.gdp_progression, 2)}%</span>
-            <span style={{ color: GREEN, fontSize: 11 }}>В ГОД</span>
+        {[
+          { title: t("СРЕДНЕГОДОВОЙ РОСТ ВВП", "AVERAGE ANNUAL GDP GROWTH"), value: timeData.gdp_progression, color: GOLD },
+          { title: t("ПРИРОСТ НАСЕЛЕНИЯ", "POPULATION GROWTH"), value: timeData.population_progression, color: BLUE },
+        ].map(({ title, value, color }) => (
+          <div key={title} style={{ background: PANEL, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${color}`, padding: "14px" }}>
+            <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1.5, marginBottom: 4 }}>{title}</div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+              <span style={{ color, fontSize: 24, fontFamily: FONT_FAMILY }}>{fix(value, 2)}%</span>
+              <span style={{ color: GREEN, fontSize: 11 }}>{t("В ГОД", "PER YEAR")}</span>
+            </div>
           </div>
-        </div>
-        <div style={{ background: PANEL, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${BLUE}`, padding: "14px" }}>
-          <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1.5, marginBottom: 4 }}>ПРИРОСТ НАСЕЛЕНИЯ</div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-            <span style={{ color: BLUE, fontSize: 24, fontFamily: FONT_FAMILY }}>{fix(timeData?.population_progression, 2)}%</span>
-            <span style={{ color: GREEN, fontSize: 11 }}>В ГОД</span>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Сравнение со страной B */}
-      <div style={{ ...cardStyle }}>
-        <SectionTitle>Когда {selectedTag} обгонит...</SectionTitle>
+      <div style={cardStyle}>
+        <SectionTitle>{t(`Когда ${selectedTag} обгонит...`, `When will ${selectedTag} overtake...`)}</SectionTitle>
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
           <select
             value={tagB}
             onChange={e => { setTagB(e.target.value); setProgression(null) }}
             style={{ flex: 1, padding: "6px 8px", background: "var(--bg3)", border: `1px solid ${BORDER}`, color: TEXT, fontSize: 12, fontFamily: "Georgia, serif", outline: "none" }}
           >
-            <option value="">Выбери страну для сравнения...</option>
+            <option value="">{t("Выбери страну для сравнения...", "Select a country to compare...")}</option>
             {countries.filter(c => c.tag !== selectedTag).map(c => (
               <option key={c.tag} value={c.tag}>{c.tag}</option>
             ))}
@@ -279,25 +263,23 @@ export function TimeView({ timeData, selectedTag, loading, countries }: Props) {
             disabled={!tagB || progLoading}
             style={{ padding: "6px 16px", background: "var(--bg)", color: GOLD, border: `1px solid ${BORDER}`, fontSize: 11, fontFamily: "Georgia, serif", cursor: "pointer" }}
           >
-            {progLoading ? "..." : "Рассчитать"}
+            {progLoading ? "..." : t("Рассчитать", "Calculate")}
           </button>
         </div>
 
-        {progError && <div style={{ color: RED, fontSize: 12, fontStyle: "italic" }}>{progError}</div>}
+        {progError && <div style={{ color: RED, fontSize: 12, fontStyle: "italic" }}>{t("Ошибка сервера", "Server error")}</div>}
 
         {progression && (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
             {[
-              { label: `По ВВП обгонит ${tagB}`, val: progression.date_to_gdp_compare },
-              { label: `По населению обгонит ${tagB}`, val: progression.date_to_pop_compare },
+              { label: t(`По ВВП обгонит ${tagB}`, `Overtakes ${tagB} in GDP`), val: progression.date_to_gdp_compare },
+              { label: t(`По населению обгонит ${tagB}`, `Overtakes ${tagB} in population`), val: progression.date_to_pop_compare },
             ].map(({ label, val }) => {
-              const { text, color } = progressionLabel(val)
+              const { text, color, valueColor } = progressionLabel(val)
               return (
                 <div key={label} style={{ background: "var(--bg)", border: `1px solid ${BORDER}`, borderLeft: `2px solid ${color}`, padding: "12px 14px" }}>
-                  <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1.5, marginBottom: 6, textTransform: "uppercase" as const }}>{label}</div>
-                  <div style={{ color: text === "Уже больше" || text === "Никогда" ? color : "#e8d5a8", fontSize: 18, fontFamily: FONT_FAMILY }}>
-                    {text}
-                  </div>
+                  <div style={{ color: TEXTDIM, fontSize: 9, letterSpacing: 1.5, marginBottom: 6, textTransform: "uppercase" }}>{label}</div>
+                  <div style={{ color: valueColor, fontSize: 18, fontFamily: FONT_FAMILY }}>{text}</div>
                 </div>
               )
             })}
@@ -305,9 +287,9 @@ export function TimeView({ timeData, selectedTag, loading, countries }: Props) {
         )}
       </div>
 
-      {/* Графики */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        {CHART_METRICS.map(({ key, label, color }) => {
+        {CHART_METRICS.map(({ key, ru, en, color }) => {
+          const label = t(ru, en)
           const chartData = dates.map(date => {
             const s = timeData[date] as CountryStats
             return { date, value: Number(s[key as keyof CountryStats]) || 0 }
@@ -329,11 +311,10 @@ export function TimeView({ timeData, selectedTag, loading, countries }: Props) {
         })}
       </div>
 
-      {/* Таблица */}
       <div style={cardStyle}>
-        <SectionTitle>Все показатели</SectionTitle>
-        {METRICS.map(({ key, label, format, higherIsBetter }) => (
-          <Delta key={key} label={label}
+        <SectionTitle>{t("Все показатели", "All indicators")}</SectionTitle>
+        {METRICS.map(({ key, ru, en, format, higherIsBetter }) => (
+          <Delta key={key} label={t(ru, en)}
             v1={Number(s1[key as keyof CountryStats]) || 0}
             v2={Number(s2[key as keyof CountryStats]) || 0}
             format={format} higherIsBetter={higherIsBetter}

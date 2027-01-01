@@ -1,0 +1,19 @@
+artifact_path: file:c:/Users/User/Documents/parser/vic2-save/model/mlruns/2/models/m-1464b1e0d43e4301821fd98936b8fb1c/artifacts
+flavors:
+  python_function:
+    cloudpickle_version: 3.1.2
+    code: null
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pyfunc.model
+    python_model: python_model.pkl
+    python_version: 3.13.12
+    streamable: false
+mlflow_version: 3.12.0
+model_id: m-1464b1e0d43e4301821fd98936b8fb1c
+model_size_bytes: 1861
+model_uuid: m-1464b1e0d43e4301821fd98936b8fb1c
+prompts: null
+run_id: 0d15ddd063544608bb63ee3c78e51f9b
+utc_time_created: '2026-05-28 12:49:37.015798'

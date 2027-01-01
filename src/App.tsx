@@ -7,7 +7,7 @@ import { TimeView, TimeData } from "./components/Timeview"
 import { WarHistoryView } from "./components/Wars"
 import "./App.css"
 
-const API = "http://localhost:8000"
+const API = "http://localhost:8125"
 
 async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(API + url, options)
@@ -20,16 +20,18 @@ async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
 
 type View = "stats" | "compare" | "time" | "war"
 type Theme = "victorian" | "classic"
+type Language = "ru" | "en"
+
 
 const SORT_OPTIONS = [
-  { value: "gdp",            label: "ВВП" },
-  { value: "population",     label: "Население" },
-  { value: "gdp_per_cap",    label: "ВВП на душу населения" },
-  { value: "literacy",       label: "Грамотность" },
-  { value: "industrial_gdp", label: "Индустриальное ВВП" },
-  { value: "natural_gdp",    label: "ВВП с/x" },
-  { value: "size",           label: "Территории" },
-  { value: "army_budget",    label: "Общий военный бюджет" },
+  { value: "gdp",            label: "ВВП", en: "GDP" },
+  { value: "population",     label: "Население", en: "Population" },
+  { value: "gdp_per_cap",    label: "ВВП на душу населения", en: "GDP per capita" },
+  { value: "literacy",       label: "Грамотность", en: "Literacy" },
+  { value: "industrial_gdp", label: "Индустриальное ВВП", en: "Industrial GDP" },
+  { value: "natural_gdp",    label: "ВВП с/x", en: "Agricultural GDP" },
+  { value: "size",           label: "Территории", en: "Territory size" },
+  { value: "army_budget",    label: "Общий военный бюджет", en: "Total military budget" },
 ]
 
 declare global {
@@ -55,6 +57,9 @@ export default function App() {
   const [modStatus, setModStatus]     = useState("")
   const [modLoading, setModLoading]   = useState(false)
   const [theme, setTheme]             = useState<Theme>("victorian")
+  const [language, setLanguage] = useState<Language>("ru")
+  const t = (ru: string, en: string) =>
+  language === "ru" ? ru : en
 
   const [timePath1, setTimePath1]         = useState("")
   const [timeLoaded, setTimeLoaded]       = useState(false)
@@ -81,15 +86,15 @@ export default function App() {
       if (!path) return
       path = path + "\\"
     } else {
-      path = prompt("Папка для сохранения CSV (например C:\\stats\\):")
+      path = prompt(t("Папка для сохранения CSV (например C:\\stats\\):", "Folder to save CSV (e.g. C:\\stats\\):"))
       if (!path) return
     }
     setCsvLoading(true)
     try {
       await apiFetch(`/csv_load?path=${encodeURIComponent(path)}`, { method: "POST" })
-      alert("CSV сохранён в " + path)
+      alert(t("CSV сохранён в ", "CSV saved to ") + path)
     } catch (e: any) {
-      alert("Ошибка: " + e.message)
+      alert(t("Ошибка: ", "Error: ") + e.message)
     }
     setCsvLoading(false)
   }
@@ -104,9 +109,9 @@ export default function App() {
     setModStatus("")
     try {
       await apiFetch(`/mods?src=${encodeURIComponent(modPath)}`)
-      setModStatus("✓ Флаги мода загружены успешно")
+      setModStatus(t("✓ Флаги мода загружены успешно", "✓ Mod flags loaded successfully"))
     } catch (e: any) {
-      setModStatus("✗ Ошибка: " + e.message)
+      setModStatus(t("✗ Ошибка: ", "✗ Error: ") + e.message)
     }
     setModLoading(false)
   }
@@ -129,7 +134,7 @@ export default function App() {
         multiple: false,
       }) as string | null
     } else {
-      path = prompt("Путь к .v2 файлу:")
+      path = prompt(t("Путь к .v2 файлу:", "Path to the .v2 file:"))
     }
     if (!path) return
     setLoading(true)
@@ -151,8 +156,8 @@ export default function App() {
   }
 
   async function handleLoadTime() {
-    if (!timePath1.trim()) { setError("Укажи путь к файлу прошлого"); return }
-    if (!saveLoaded)        { setError("Сначала загрузи основной файл"); return }
+    if (!timePath1.trim()) { setError(t("Укажи путь к файлу прошлого", "Enter the path to the previous save file")); return }
+    if (!saveLoaded)        { setError(t("Сначала загрузи основной файл", "Load the main save file first")); return }
     setLoading(true)
     setError("")
     setTimeData(null)
@@ -218,7 +223,7 @@ export default function App() {
   }
 
   async function handleCompare() {
-    if (selectedForCompare.length < 2) { setError("Выбери минимум 2 страны"); return }
+    if (selectedForCompare.length < 2) { setError(t("Выбери минимум 2 страны", "Select at least 2 countries")); return }
     setLoading(true)
     setError("")
     try {
@@ -277,21 +282,21 @@ export default function App() {
         <div className="modal-overlay" onClick={() => setShowModModal(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <span>Загрузка контента мода</span>
+              <span>{t("Загрузка контента мода", "Load mod content")}</span>
               <button className="modal-close" onClick={() => setShowModModal(false)}>✕</button>
             </div>
             <div className="modal-body">
               <p className="modal-desc">
-                Укажи путь к папке <code>gfx/flags</code> мода — флаги будут сконвертированы и добавлены в приложение.
+                {t("Укажи путь к папке ", "Select the mod folder ")}<code>gfx/flags</code>{t(" мода — флаги будут сконвертированы и добавлены в приложение.", " — the flags will be converted and added to the application.")}
               </p>
-              <label className="modal-label">Путь к папке с флагами (.tga)</label>
+              <label className="modal-label">{t("Путь к папке с флагами (.tga)", "Path to the folder containing flags (.tga)")}</label>
               <input className="modal-input" placeholder="C:\Victoria2\mod\MyMod\gfx\flags"
                 value={modPath} onChange={e => setModPath(e.target.value)} />
               {modStatus && (
                 <div className={`modal-status ${modStatus.startsWith("✓") ? "ok" : "err"}`}>{modStatus}</div>
               )}
               <button className="modal-btn" onClick={handleLoadMod} disabled={modLoading || !modPath.trim()}>
-                {modLoading ? "Конвертируем..." : "Загрузить флаги"}
+                {modLoading ? t("Конвертируем...", "Converting...") : t("Загрузить флаги", "Load flags")}
               </button>
             </div>
           </div>
@@ -302,24 +307,33 @@ export default function App() {
         <div className="sidebar-header">
           <div style={{ display: "flex", gap: 6 }}>
             <button className="btn-open" style={{ flex: 1 }} onClick={handleOpenFile} disabled={loading}>
-              {loading ? "Загрузка..." : "Открыть .v2"}
+              {loading ? t("Загрузка...", "Loading...") : t("Открыть .v2", "Open .v2")}
             </button>
+            <button
+            className="btn-mod"
+            onClick={() =>
+              setLanguage(prev => prev === "ru" ? "en" : "ru")
+            }
+            title={t("Выбрать язык", "Change language")}
+          >
+            {language === "ru" ? "EN" : "RU"}
+          </button>
             <button className="btn-mod" onClick={toggleTheme}
-              title={theme === "victorian" ? "Классическая тема" : "Викторианская тема"}>
+              title={theme === "victorian" ? t("Классическая тема", "Classic theme") : t("Викторианская тема", "Victorian theme")}>
               {theme === "victorian" ? "◈" : "⚙"}
             </button>
-            <button className="btn-mod" onClick={() => setShowModModal(true)} title="Загрузить мод">✦</button>
+            <button className="btn-mod" onClick={() => setShowModModal(true)} title={t("Загрузить мод", "Load mod")}>✦</button>
           </div>
           {saveLoaded && view !== "time" && (
             <>
-              <input className="search-input" placeholder="Поиск страны..."
+              <input className="search-input" placeholder={t("Поиск страны...", "Search countries...")}
                 value={search} onChange={e => setSearch(e.target.value)} />
               <div className="sort-row">
                 <select className="sort-select" value={sortBy} onChange={e => handleSortChange(e.target.value)}>
-                  {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{language === "ru" ? o.label : o.en}</option>)}
                 </select>
                 <button className="sort-dir-btn" onClick={handleToggleAscending}
-                  title={ascending ? "По возрастанию" : "По убыванию"}>
+                  title={ascending ? t("По возрастанию", "Ascending") : t("По убыванию", "Descending")}>
                   {ascending ? "↑" : "↓"}
                 </button>
                 {saveLoaded && (
@@ -327,7 +341,7 @@ export default function App() {
                   className="btn-export"
                   onClick={handleExportCsv}
                   disabled={csvLoading}
-                  title="Экспорт в CSV"
+                  title={t("Экспорт в CSV", "Export to CSV")}
                   style={{ width: "100%", marginTop: 0, fontSize: 10, letterSpacing: 1 }}
                 >
                   {csvLoading ? "..." : "↓ CSV"}
@@ -337,7 +351,7 @@ export default function App() {
             </>
           )}
           {view === "time" && timeLoaded && (
-            <input className="search-input" placeholder="Поиск страны..."
+            <input className="search-input" placeholder={t("Поиск страны...", "Search countries...")}
               value={search} onChange={e => setSearch(e.target.value)} />
           )}
         </div>
@@ -349,10 +363,10 @@ export default function App() {
           <CountryList items={filteredCountries} activeTag={selectedTimeTag} />
         )}
         {!saveLoaded && view !== "time" && (
-          <div className="sidebar-empty">Открой файл сохранения</div>
+          <div className="sidebar-empty">{t("Открой файл сохранения", "Open a save file")}</div>
         )}
         {view === "time" && !timeLoaded && (
-          <div className="sidebar-empty">Загрузи сохранение из прошлого</div>
+          <div className="sidebar-empty">{t("Загрузи сохранение из прошлого", "Load a previous save")}</div>
         )}
       </aside>
 
@@ -360,31 +374,31 @@ export default function App() {
         {(saveLoaded || view === "time") && (
           <div className="topbar">
             <div className="tabs">
-              <button className={`tab ${view === "stats" ? "active" : ""}`} onClick={() => setView("stats")}>Статистика</button>
-              <button className={`tab ${view === "war" ? "active" : ""}`} onClick={() => setView("war")}>Военная история</button>
-              <button className={`tab ${view === "time" ? "active" : ""}`} onClick={() => setView("time")}>Динамика</button>
-              <button className={`tab ${view === "compare" ? "active" : ""}`} onClick={() => setView("compare")}>Сравнение</button>
+              <button className={`tab ${view === "stats" ? "active" : ""}`} onClick={() => setView("stats")}>{t("Статистика", "Statistics")}</button>
+              <button className={`tab ${view === "war" ? "active" : ""}`} onClick={() => setView("war")}>{t("Военная история", "War History")}</button>
+              <button className={`tab ${view === "time" ? "active" : ""}`} onClick={() => setView("time")}>{t("Динамика", "Timeline")}</button>
+              <button className={`tab ${view === "compare" ? "active" : ""}`} onClick={() => setView("compare")}>{t("Сравнение", "Comparison")}</button>
             </div>
 
             {view === "compare" && (
               <div className="compare-bar">
                 <span className="compare-tags">
-                  {selectedForCompare.length > 0 ? selectedForCompare.join(" · ") : "Выбери страны из списка"}
+                  {selectedForCompare.length > 0 ? selectedForCompare.join(" · ") : t("Выбери страны из списка", "Select countries from the list")}
                 </span>
                 <button className="btn-compare" onClick={handleCompare}
-                  disabled={selectedForCompare.length < 2 || loading}>Сравнить</button>
+                  disabled={selectedForCompare.length < 2 || loading}>{t("Сравнить", "Compare")}</button>
                 {selectedForCompare.length > 0 && (
-                  <button className="btn-clear" onClick={() => setSelectedForCompare([])}>Очистить</button>
+                  <button className="btn-clear" onClick={() => setSelectedForCompare([])}>{t("Очистить", "Clear")}</button>
                 )}
               </div>
             )}
 
             {view === "time" && (
               <div style={{ display: "flex", gap: 6, flex: 1, alignItems: "center" }}>
-                <span style={{ color: "var(--text-dim)", fontSize: 11, whiteSpace: "nowrap" as const }}>Файл из прошлого:</span>
+                <span style={{ color: "var(--text-dim)", fontSize: 11, whiteSpace: "nowrap" as const }}>{t("Файл из прошлого:", "Previous save file:")}</span>
                 <input
                   style={{ flex: 1, padding: "5px 8px", background: "var(--bg3)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 11, fontFamily: "var(--font-main)", outline: "none" }}
-                  placeholder="Путь к .v2 файлу..."
+                  placeholder={t("Путь к .v2 файлу...", "Path to .v2 file...")}
                   value={timePath1}
                   onChange={e => setTimePath1(e.target.value)}
                 />
@@ -396,9 +410,9 @@ export default function App() {
                 )}
                 <button onClick={handleLoadTime} disabled={loading || !timePath1.trim() || !saveLoaded}
                   style={{ padding: "5px 14px", background: "var(--bg)", color: "var(--gold)", border: "1px solid var(--border)", fontSize: 11, fontFamily: "var(--font-main)", cursor: "pointer" }}>
-                  {loading ? "..." : "Загрузить"}
+                  {loading ? "..." : t("Загрузить", "Load")}
                 </button>
-                {!saveLoaded && <span style={{ color: "var(--red)", fontSize: 10 }}>Сначала открой основной файл</span>}
+                {!saveLoaded && <span style={{ color: "var(--red)", fontSize: 10 }}>{t("Сначала открой основной файл", "Open the main save file first")}</span>}
               </div>
             )}
           </div>
@@ -411,30 +425,34 @@ export default function App() {
             <div className="welcome">
               <div className="welcome-icon">⚙</div>
               <h2>Victoria 2 Analyzer</h2>
-              <p>Открой файл сохранения (.v2) чтобы начать</p>
+              <p>{t("Открой файл сохранения (.v2) чтобы начать", "Open a save file (.v2) to get started")}</p>
             </div>
           )}
 
-          {saveLoaded && view === "stats" && statsLoading && <div className="loading-state">Загрузка данных...</div>}
-          {saveLoaded && view === "stats" && !statsLoading && stats && <StatsPanel stats={stats} />}
+          {saveLoaded && view === "stats" && statsLoading && <div className="loading-state">{t("Загрузка данных...", "Loading data...")}</div>}
+          {saveLoaded && view === "stats" && !statsLoading && stats && <StatsPanel stats={stats} language={language} />}
           {saveLoaded && view === "stats" && !statsLoading && !stats && (
-            <div className="placeholder">Выбери страну из списка слева</div>
+            <div className="placeholder">{t("Выбери страну из списка слева", "Select a country from the list on the left")}</div>
           )}
 
-          {saveLoaded && view === "compare" && Object.keys(compareStats).length > 0 && <CompareView data={compareStats} />}
+          {saveLoaded && view === "compare" && Object.keys(compareStats).length > 0 && <CompareView
+            data={compareStats}
+            language={language}
+          />}
           {saveLoaded && view === "compare" && Object.keys(compareStats).length === 0 && (
-            <div className="placeholder">Отметь несколько стран в списке и нажми «Сравнить»</div>
+            <div className="placeholder">{t("Отметь несколько стран в списке и нажми «Сравнить»", "Select several countries in the list and click “Compare”")}</div>
           )}
 
           {view === "time" && !timeLoaded && (
             <div className="welcome">
               <div className="welcome-icon">⏳</div>
-              <h2>Динамика во времени</h2>
-              <p>Укажи файл прошлого сохранения в строке выше и нажми «Загрузить»</p>
+              <h2>{t("Динамика во времени", "Changes over time")}</h2>
+              <p>{t("Укажи файл прошлого сохранения в строке выше и нажми «Загрузить»", "Enter the path to a previous save above and click “Load”")}</p>
             </div>
           )}
           {view === "time" && timeLoaded && (
             <TimeView
+              language={language}
               timeData={timeData}
               selectedTag={selectedTimeTag}
               loading={timeLoadingStats}
@@ -442,10 +460,11 @@ export default function App() {
             />
           )}
           {saveLoaded && view === "war" && (
-            <WarHistoryView 
-              warData={warData} 
-              selectedTag={selectedWarTag} 
-              loading={warLoading} 
+            <WarHistoryView
+              warData={warData}
+              selectedTag={selectedWarTag}
+              loading={warLoading}
+              language={language}
             />
           )}
         </div>

@@ -1,0 +1,23 @@
+artifact_path: file:c:/Users/User/Documents/parser/vic2-save/model/mlruns/1/models/m-1e9e218c58bd48988458404268d3f0e6/artifacts
+flavors:
+  python_function:
+    config:
+      device: null
+    data: data
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pytorch
+    pickle_module_name: mlflow.pytorch.pickle_module
+    python_version: 3.13.12
+  pytorch:
+    code: null
+    model_data: data
+    pytorch_version: 2.11.0+cu126
+mlflow_version: 3.12.0
+model_id: m-1e9e218c58bd48988458404268d3f0e6
+model_size_bytes: 27737
+model_uuid: m-1e9e218c58bd48988458404268d3f0e6
+prompts: null
+run_id: 1a655c48b36545c1a4e96650af3a6ad2
+utc_time_created: '2026-05-28 12:51:39.493174'

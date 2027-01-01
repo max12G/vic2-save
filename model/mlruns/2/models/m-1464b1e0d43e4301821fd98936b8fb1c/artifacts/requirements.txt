@@ -1,0 +1,5 @@
+mlflow==3.12.0
+catboost
+scikit-learn
+numpy
+pandas

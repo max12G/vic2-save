@@ -1,0 +1,5 @@
+mlflow==3.12.0
+torch
+scikit-learn
+numpy
+pandas

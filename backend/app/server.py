@@ -451,12 +451,12 @@ if __name__ == "__main__":
     try:
         if not is_frozen:
             uvicorn.run(
-                "server:app", host="localhost", port=8000, reload=True, log_level="info"
+                "server:app", host="localhost", port=8125, reload=True, log_level="info"
             )
         else:
             from server import app
 
-            uvicorn.run(app, host="localhost", port=8000, log_level="warning")
+            uvicorn.run(app, host="localhost", port=8125, log_level="warning")
     except Exception:
         with open("server_error.log", "w") as f:
             f.write(traceback.format_exc())
