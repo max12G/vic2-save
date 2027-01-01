@@ -16,7 +16,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with: 
-          python-version: '3.14'
+          python-version: '3.13'
       
       - name: Install UV
         uses: astral-sh/setup-uv@v5
@@ -49,7 +49,7 @@ jobs:
       - name: Build Python server
         run: |
           cd backend\app
-          python -m PyInstaller --onefile --name server `
+          uv run pyinstaller --onefile --name server `
             --add-data "data;data" `
             --hidden-import=pyradox `
             --hidden-import=uvicorn `
@@ -68,8 +68,8 @@ jobs:
             --hidden-import=sort_functions `
             --noconsole `
             server.py
-            cd ..
-            cd ..
+          cd ..
+          cd ..
           mkdir -p src-tauri\binaries
           copy backend\app\dist\server.exe src-tauri\binaries\server-x86_64-pc-windows-msvc.exe
       - name: Build Tauri app
